@@ -28,7 +28,26 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authenticationProvider(this.daoAuthenticationProvider());
-        return (SecurityFilterChain)http.authorizeHttpRequests((authorizeRequests) -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)authorizeRequests.requestMatchers(new String[]{"/authentication/**", "/Images/**", "/user/**", "/video_details/**"})).permitAll().requestMatchers(new String[]{"/register", "/login", "/home", "/member-list", "/member/**", "/add-video", "/list-videos", "/shorts", "/shorts/"})).permitAll().requestMatchers(new String[]{"/admin"})).hasAnyRole(new String[]{"ADMIN", "FACULTY"}).anyRequest()).authenticated()).formLogin((form) -> ((FormLoginConfigurer)form.loginPage("/login").usernameParameter("email").passwordParameter("password").failureUrl("/login?error=true")).successHandler(this.memberLoginSuccessHandler)).logout((config) -> config.logoutRequestMatcher(new AntPathRequestMatcher("/logout", "GET")).logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).clearAuthentication(true).deleteCookies(new String[]{"JSESSIONID"}).permitAll()).build();
+        return (SecurityFilterChain)http.authorizeHttpRequests((authorizeRequests) -> ((AuthorizeHttpRequestsConfigurer
+                .AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)authorizeRequests
+                .requestMatchers(new String[]{
+                        "/user/css/**",
+                        "/authentication/css/**",
+                        "/js/**",
+                        "/authentication/**",
+                        "/Images/**",
+                        "/user/**",
+                        "/video_details/**"
+                })).permitAll()
+                .requestMatchers(new String[]{"/register", "/login", "/home", "/member-list", "/member/**", "/add-video", "/list-videos", "/shorts", "/shorts/**"})).permitAll()
+                .requestMatchers(new String[]{"/admin"})).hasAnyRole(new String[]{"ADMIN", "FACULTY"})
+                .anyRequest()).authenticated())
+                .formLogin((form) -> ((FormLoginConfigurer)form
+                        .loginPage("/login").usernameParameter("email").passwordParameter("password").failureUrl("/login?error=true"))
+                        .successHandler(this.memberLoginSuccessHandler))
+                .logout((config) -> config
+                        .logoutRequestMatcher(new AntPathRequestMatcher("/logout", "GET"))
+                        .logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).clearAuthentication(true).deleteCookies(new String[]{"JSESSIONID"}).permitAll()).build();
     }
 
     @Bean
