@@ -36,7 +36,7 @@ public class HomeController {
         this.timeAgoConverter = timeAgoConverter;
     }
 
-    @GetMapping({"/home"})
+    @GetMapping({"/","/home"})
     public String home(Model model, @RequestParam(value = "search",required = false) String searchParam) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()) {
