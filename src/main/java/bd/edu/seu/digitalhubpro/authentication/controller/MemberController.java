@@ -36,6 +36,7 @@ public class MemberController {
     public String register(Model model) {
         Member member = new Member();
         model.addAttribute("members", member);
+        model.addAttribute("title", "Create New Account");
         return "authentication/addMember";
     }
 
@@ -72,6 +73,7 @@ public class MemberController {
         if (memberOptional.isPresent()) {
             Member member = (Member)memberOptional.get();
             model.addAttribute("members", member);
+            model.addAttribute("title", "Edit Member");
             return "authentication/addMember";
         } else {
             model.addAttribute("errorMessage", "Member not found ! Add New Member");
@@ -100,7 +102,7 @@ public class MemberController {
         return "redirect:/member-list";
     }
 
-
-
-
 }
+
+
+//Tor

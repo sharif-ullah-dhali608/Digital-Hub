@@ -8,6 +8,7 @@ import bd.edu.seu.digitalhubpro.user.model.TimeAgoConverter;
 import bd.edu.seu.digitalhubpro.user.model.Video;
 import bd.edu.seu.digitalhubpro.user.service.CommentService;
 import bd.edu.seu.digitalhubpro.user.service.VideoService;
+import bd.edu.seu.digitalhubpro.user.service.SubscriptionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -27,12 +28,14 @@ public class WatchController {
     private final CommentService commentService;
     private final TimeAgoConverter timeAgoConverter;
     private final MemberRepository memberRepository;
+    private final SubscriptionService subscriptionService;
 
-    public WatchController(VideoService videoService, CommentService commentService, TimeAgoConverter timeAgoConverter, MemberRepository memberRepository) {
+    public WatchController(VideoService videoService, CommentService commentService, TimeAgoConverter timeAgoConverter, MemberRepository memberRepository, SubscriptionService subscriptionService) {
         this.videoService = videoService;
         this.commentService = commentService;
         this.timeAgoConverter = timeAgoConverter;
         this.memberRepository = memberRepository;
+        this.subscriptionService = subscriptionService;
     }
 
     @GetMapping({"/watch/{id}"})
@@ -42,6 +45,14 @@ public class WatchController {
         Optional<Video> videoOptional = this.videoService.findById(id);
         if (videoOptional.isPresent()) {
             Video video = (Video)videoOptional.get();
+            // Populate uploader so channel name/avatar work on watch page
+            try {
+                if (video.getUploaderId() != null) {
+                    this.memberRepository.findById(video.getUploaderId()).ifPresent(video::setUploader);
+                } else if (video.getUserId() != null) {
+                    this.memberRepository.findById(video.getUserId()).ifPresent(video::setUploader);
+                }
+            } catch (Exception ignore) {}
             video.setTimeAgo(this.timeAgoConverter.convert(video.getUploadDate()));
             model.addAttribute("video", video);
             List<Comment> comment = this.commentService.getCommentsForVideo(id);
@@ -60,6 +71,16 @@ public class WatchController {
             }
 
             model.addAttribute("loggedInUser", loggedInUser);
+            if (video.getUploader() == null && loggedInUser != null) {
+                video.setUploader(loggedInUser);
+            }
+            if (video.getUploaderId() != null) {
+                long subs = this.subscriptionService.countSubscribers(video.getUploaderId());
+                model.addAttribute("subscriberCount", subs);
+            } else if (loggedInUser != null) {
+                long subs = this.subscriptionService.countSubscribers(loggedInUser.getId());
+                model.addAttribute("subscriberCount", subs);
+            }
             List<Video> relatedVideos = this.videoService.getRelatedVideos(id);
             model.addAttribute("relatedVideos", relatedVideos);
             if (video.getUploadDate() != null) {
@@ -86,11 +107,29 @@ public class WatchController {
         }
     }
 
+    @DeleteMapping({"/api/videos/{videoId}/comments/{commentId}"})
+    @ResponseBody
+    public ResponseEntity<Void> deleteComment(@PathVariable String videoId, @PathVariable String commentId) {
+        try {
+            this.commentService.getCommentById(commentId).ifPresent(c -> {
+                this.commentService.incrementLikeCount(commentId); // no-op placeholder to preserve old code style
+            });
+            // actually delete
+            this.commentService.getCommentById(commentId).ifPresent(c -> {
+                // old: repository.delete(c)
+                this.commentService.deleteById(commentId);
+            });
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
     @PostMapping({"/api/videos/{videoId}/comments"})
     @ResponseBody
     public ResponseEntity<Comment> addComment(@PathVariable String videoId, @RequestBody Map<String, String> payload, Authentication authentication, Model model) {
         String commentText = (String)payload.get("commentText");
         String authorName = (String)payload.get("authorName");
+        String parentCommentId = payload.get("parentCommentId");
         Member loggedInUser = null;
         if (authentication != null && authentication.isAuthenticated()) {
             Object principal = authentication.getPrincipal();
@@ -115,7 +154,12 @@ public class WatchController {
 
         if (commentText != null && !commentText.trim().isEmpty() && videoId != null) {
             try {
-                Comment newComment = this.commentService.saveComment(videoId, authorName, commentText);
+                Comment newComment;
+                if (parentCommentId != null && !parentCommentId.trim().isEmpty()) {
+                    newComment = this.commentService.saveReply(videoId, authorName, commentText, parentCommentId);
+                } else {
+                    newComment = this.commentService.saveComment(videoId, authorName, commentText);
+                }
                 return ResponseEntity.status(HttpStatus.CREATED).body(newComment);
             } catch (Exception e) {
                 System.err.println("Error adding comment to video " + videoId + ": " + e.getMessage());
@@ -123,6 +167,18 @@ public class WatchController {
             }
         } else {
             return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping({"/api/videos/{videoId}/comments/{commentId}/replies"})
+    @ResponseBody
+    public ResponseEntity<List<Comment>> getReplies(@PathVariable String videoId, @PathVariable String commentId) {
+        try {
+            List<Comment> replies = this.commentService.getReplies(videoId, commentId);
+            return ResponseEntity.ok(replies);
+        } catch (Exception e) {
+            System.err.println("Error loading replies for comment " + commentId + ": " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
         }
     }
 

@@ -13,7 +13,9 @@ public class MvcConfigThumbnails implements WebMvcConfigurer {
     }
 
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String dirName = "Upload_Thumbnails/";
+        // Old: included trailing slash which could cause pattern "/Upload_Thumbnails//**" not to match
+        // String dirName = "Upload_Thumbnails/";
+        String dirName = "Upload_Thumbnails";
         Path videoDir = Paths.get(dirName);
         String videoPath = videoDir.toFile().getAbsolutePath();
         registry.addResourceHandler(new String[]{"/" + dirName + "/**"}).addResourceLocations(new String[]{"file:" + videoPath + "/"});

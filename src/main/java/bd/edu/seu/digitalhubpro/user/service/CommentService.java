@@ -26,6 +26,17 @@ public class CommentService {
         Comment comment = new Comment(videoId, authorName, text, LocalDateTime.now());
         comment.setLikeCount(0L);
         comment.setDislikeCount(0L);
+        comment.setParentCommentId(null);
+        comment.setDepth(0);
+        return (Comment)this.commentRepository.save(comment);
+    }
+
+    public Comment saveReply(String videoId, String authorName, String text, String parentCommentId) {
+        Comment comment = new Comment(videoId, authorName, text, LocalDateTime.now());
+        comment.setLikeCount(0L);
+        comment.setDislikeCount(0L);
+        comment.setParentCommentId(parentCommentId);
+        comment.setDepth(1);
         return (Comment)this.commentRepository.save(comment);
     }
 
@@ -59,5 +70,13 @@ public class CommentService {
         Query query = new Query(Criteria.where("id").is(commentId));
         Update update = (new Update()).inc("dislikeCount", -1);
         return Optional.ofNullable((Comment)this.mongoTemplate.findAndModify(query, update, Comment.class));
+    }
+
+    public List<Comment> getReplies(String videoId, String parentCommentId) {
+        return this.commentRepository.findByVideoIdAndParentCommentIdOrderByTimestampAsc(videoId, parentCommentId);
+    }
+
+    public void deleteById(String commentId) {
+        this.commentRepository.deleteById(commentId);
     }
 }

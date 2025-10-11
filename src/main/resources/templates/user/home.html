@@ -212,7 +212,8 @@
       <div class="video-list">
         <a th:each="video : ${videos}" th:if="${video.id != null}" th:href="@{/watch/{id}(id=${video.id})}" class="video-card">
           <div class="thumbnail-container">
-            <img th:src="${video.thumbnailPath}" alt="Thumbnail" class="thumbnail">
+            <!-- Old: th:src="${video.thumbnailPath}" -->
+            <img th:src="@{${video.thumbnailPath}}" alt="Thumbnail" class="thumbnail">
             <p class="duration" th:text="${video.duration}">10:03</p>
           </div>
           <div class="video-info">

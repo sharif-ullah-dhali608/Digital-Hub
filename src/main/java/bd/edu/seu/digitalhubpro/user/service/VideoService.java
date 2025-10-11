@@ -66,6 +66,19 @@ public class VideoService {
         return this.videoRepository.findById(id);
     }
 
+    public Optional<Video> assignUploader(String videoId, String memberId) {
+        Optional<Video> opt = this.videoRepository.findById(videoId);
+        if (opt.isPresent()) {
+            Video v = opt.get();
+            // old: v.setUploaderId(memberId);
+            v.setUploaderId(memberId);
+            v.setUserId(memberId);
+            this.videoRepository.save(v);
+            return Optional.of(v);
+        }
+        return Optional.empty();
+    }
+
     public void incrementViewCount(String videoId) {
         Query query = new Query(Criteria.where("id").is(videoId));
         Update update = (new Update()).inc("viewCount", 1);

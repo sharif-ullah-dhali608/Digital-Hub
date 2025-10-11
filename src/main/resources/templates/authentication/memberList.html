@@ -52,7 +52,7 @@
           <th class="px-6 py-3 text-center"> Name</th>
           <th class="px-6 py-3 text-center">Email</th>
           <!--          <th class="px-6 py-3 text-center">Password</th>-->
-          <th class="px-6 py-3 text-center">Confirm Password</th>
+<!--          <th class="px-6 py-3 text-center">Confirm Password</th>-->
           <th class="px-6 py-3 text-center">&nbsp;</th>
         </tr>
         </thead>
@@ -63,10 +63,10 @@
           <td class="px-6 py-4 text-center">
             <img th:src="@{${member.photosImagePath}}" id=" thumbnail" class="h-16 w-auto border p-1 rounded-md" alt="Photo preview">
           </td>
-          <td class="px-6 py-4 text-center" th:text="${member.name}"></td>
-          <td class="px-6 py-4 text-center" th:text="${member.email}"></td>
+          <td class="text-white px-6 py-4 text-center" th:text="${member.name}"></td>
+          <td class="text-white px-6 py-4 text-center" th:text="${member.email}"></td>
           <!--          <td class="px-6 py-4 text-center" th:text="${member.password}"></td>-->
-          <td class="px-6 py-4 text-center" th:text="${member.confirmPassword}"></td>
+<!--          <td class="px-6 py-4 text-center" th:text="${member.confirmPassword}"></td>-->
           <td class="px-6 py-4 text-center">
             <a th:href="@{/member/{id}(id=${member.id})}" class="bg-green-600 font-medium hover:bg-green-700 px-3 py-2 rounded-md text-sm text-white">View</a>
             <a th:href="@{/member/{id}/edit(id=${member.id})}" class="bg-blue-600 font-medium hover:bg-blue-700 px-3 py-2 rounded-md text-sm text-white">Edit</a>

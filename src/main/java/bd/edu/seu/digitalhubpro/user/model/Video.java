@@ -134,7 +134,9 @@ public class Video {
     }
 
     public String getVideoPath() {
-        return "Upload_Videos/" + this.id + "/" + this.videoUrl;
+        // Old: return "Upload_Videos/" + this.id + "/" + this.videoUrl;
+        // New: absolute path so it works on nested routes like /home
+        return "/Upload_Videos/" + this.id + "/" + this.videoUrl;
     }
 
     public String getDuration() {
@@ -162,7 +164,12 @@ public class Video {
     }
 
     public String getThumbnailPath() {
-        return this.id != null && this.thumbnailUrl != null && !this.thumbnailUrl.isEmpty() ? "Upload_Thumbnails/" + this.id + "/" + this.thumbnailUrl : "https://i.ytimg.com/vi/6QE8dXq9SOE/maxresdefault.jpg";
+        // Old (relative path could break on nested routes):
+        // return this.id != null && this.thumbnailUrl != null && !this.thumbnailUrl.isEmpty() ? "Upload_Thumbnails/" + this.id + "/" + this.thumbnailUrl : "https://i.ytimg.com/vi/6QE8dXq9SOE/maxresdefault.jpg";
+        // New: ensure absolute path so Spring static handler "/Upload_Thumbnails/**" matches
+        return this.id != null && this.thumbnailUrl != null && !this.thumbnailUrl.isEmpty()
+                ? "/Upload_Thumbnails/" + this.id + "/" + this.thumbnailUrl
+                : "https://i.ytimg.com/vi/6QE8dXq9SOE/maxresdefault.jpg";
     }
 
     public Long getLikeCount() {

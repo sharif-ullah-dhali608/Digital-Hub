@@ -15,6 +15,9 @@ public class Comment {
     private LocalDateTime timestamp;
     private Long likeCount = 0L;
     private Long dislikeCount = 0L;
+	// Added for threaded replies
+	private String parentCommentId; // null for top-level
+	private Integer depth; // 0 for top-level, increases for replies
 
     public Comment() {
     }
@@ -81,4 +84,20 @@ public class Comment {
     public void setDislikeCount(Long dislikeCount) {
         this.dislikeCount = dislikeCount;
     }
+
+	public String getParentCommentId() {
+		return this.parentCommentId;
+	}
+
+	public void setParentCommentId(String parentCommentId) {
+		this.parentCommentId = parentCommentId;
+	}
+
+	public Integer getDepth() {
+		return this.depth;
+	}
+
+	public void setDepth(Integer depth) {
+		this.depth = depth;
+	}
 }

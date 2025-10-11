@@ -88,8 +88,10 @@
     <main class="main-content shorts-content">
       <div class="shorts-player-container">
         <div class="shorts-video-wrapper">
-          <video id="shortsVideoPlayer" class="shorts-video" controls autoplay loop muted>
-            <source   th:src="@{'/' + ${videoItem.videoPath}}" type="video/mp4" th:if="${videoItem != null and videoItem.videoPath != null}">
+          <video id="shortsVideoPlayer" class="shorts-video" controls autoplay loop muted
+                 th:if="${videoItem != null and videoItem.videoUrl != null}"
+                 th:src="@{/${videoItem.videoUrl}}">
+            <source type="video/mp4" th:src="@{/${videoItem.videoUrl}}">
           </video>
           <!--          <div class="video-overlay-controls">-->
           <!--            <button id="playPauseBtn" class="control-button"><i class="uil uil-pause"></i></button>-->
@@ -120,17 +122,21 @@
             <button class="shorts-action-button"><i class="uil uil-setting"></i></button> <span class="action-count">Remix</span>
           </div>
           <button class="shorts-action-button">
-            <img th:src="${videoItem.thumbnailPath}" alt="Shorts Thumbnail" class="shorts-related-thumbnail" />
+            <!-- Old: thumbnailPath -->
+            <img th:if="${videoItem != null and videoItem.thumbnailUrl != null}"
+                 th:src="@{/${videoItem.thumbnailUrl}}"
+                 alt="Shorts Thumbnail" class="shorts-related-thumbnail" />
           </button>
         </div>
 
         <div class="shorts-video-info">
           <div class="shorts-channel-info">
-            <img th:src="${videoItem != null and videoItem.uploader != null ? (videoItem.uploader.photosImagePath != null ? videoItem.uploader.photosImagePath : '/user/Images/user.jpg') : '/user/Images/user.jpg'}" alt="Channel Icon" class="channel-avatar">
-            <span class="channel-name" th:text="${videoItem != null and videoItem.uploader != null ? videoItem.uploader.name : 'SaTube User'}">@AprnaCollegeOfficial</span>
+            <!-- Simplified to avoid referencing non-existent videoItem.uploader on ShortVideo -->
+            <img th:src="${loggedInUser != null and loggedInUser.photosImagePath != null ? loggedInUser.photosImagePath : '/user/Images/user.jpg'}" alt="Channel Icon" class="channel-avatar">
+            <span class="channel-name" th:text="${loggedInUser != null ? loggedInUser.name : 'DigitalHub User'}">DigitalHub User</span>
             <button class="subscribe-button">Subscribe</button>
           </div>
-          <p class="shorts-title" th:text="${videoItem != null ? videoItem.title : 'Search google interview questions'}">Search "google interview questions"</p>
+          <p class="shorts-title" th:text="${videoItem != null ? videoItem.title : 'Shorts'}">Shorts</p>
         </div>
 
         <button class="shorts-nav-arrow arrow-up" ><i class="uil uil-angle-up"></i></button>
@@ -188,12 +194,15 @@
     });
   }
 
-  let subMenu = document.getElementById("subMenu");
-  function toggleMenu(){
-    if (subMenu) {
-      subMenu.classList.toggle("open-menu");
-    }
-  }
+  // Avoid name collisions with global variables from other pages
+  (function(){
+    var subMenuShorts = document.getElementById("subMenu");
+    window.toggleMenu = function(){
+      if (subMenuShorts) {
+        subMenuShorts.classList.toggle("open-menu");
+      }
+    };
+  })();
 </script>
 </body>
 </html>

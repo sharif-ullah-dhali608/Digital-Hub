@@ -47,6 +47,20 @@ public class VideoController {
                 String fileName = StringUtils.cleanPath((String) Objects.requireNonNull(multipartFile.getOriginalFilename()));
                 video.setVideoUrl(fileName);
                 video.setViewCount(0L);
+                // Set uploader/channel for watch page and subscriptions
+                Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null && auth.isAuthenticated()) {
+                    Object principal = auth.getPrincipal();
+                    if (principal instanceof MemberUserDetails mud && mud.getMember() != null) {
+                        video.setUploaderId(mud.getMember().getId());
+                        video.setUserId(mud.getMember().getId());
+                    } else if (principal instanceof String email) {
+                        this.memberRepository.findByEmail(email).ifPresent(m -> {
+                            video.setUploaderId(m.getId());
+                            video.setUserId(m.getId());
+                        });
+                    }
+                }
                 Video savedVideo = this.videoService.save(video, multipartFile);
                 String uploadDir = "Upload_Videos/" + savedVideo.getId();
                 VideoFileUploadService.saveFile(uploadDir, fileName, multipartFile);
