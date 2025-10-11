@@ -20,4 +20,4 @@ RUN ./mvnw package -DskipTests
 EXPOSE 8080
 
 # Command to run the application
-ENTRYPOINT ["java", "-jar", "target/Digital-Hub-0.0.1-SNAPSHOT.jar"]
+ENTRYPOINT ["java", "-jar", "target/digitalhub.jar"]
